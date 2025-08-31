@@ -240,7 +240,11 @@ check_environment_vars() {
     
     # Cargar archivo de configuración si existe
     if [ -f "config/multi_blockchain.env" ]; then
-        source config/multi_blockchain.env
+        # Leer variables específicas sin ejecutar el archivo
+        ALGORAND_TESTNET_ALGOD_ADDRESS=$(grep "^ALGORAND_TESTNET_ALGOD_ADDRESS=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
+        SOLANA_DEVNET_RPC_URL=$(grep "^SOLANA_DEVNET_RPC_URL=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
+        POLYGON_MUMBAI_RPC_URL=$(grep "^POLYGON_MUMBAI_RPC_URL=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
+        IPFS_PROVIDER=$(grep "^IPFS_PROVIDER=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
         
         local required_vars=(
             "ALGORAND_TESTNET_ALGOD_ADDRESS"
