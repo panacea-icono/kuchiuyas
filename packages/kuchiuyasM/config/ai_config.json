@@ -1,0 +1,130 @@
+{
+  "system": {
+    "name": "Kuchiuya AI System",
+    "version": "2.0.0",
+    "environment": "production",
+    "debug": false,
+    "description": "Sistema integrado de IA para Kuchiuyas con capacidades multimedia completas"
+  },
+  "models": {
+    "text": {
+      "provider": "local",
+      "model_name": "llama-3.1-8b-instruct",
+      "max_length": 2048,
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "enabled": true
+    },
+    "image": {
+      "provider": "stable-diffusion",
+      "model_name": "sdxl-turbo",
+      "resolution": "1024x1024",
+      "steps": 20,
+      "guidance_scale": 7.5,
+      "enabled": true
+    },
+    "voice": {
+      "provider": "elevenlabs",
+      "voice_id": "kuchiuya-voice",
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "enabled": true
+    },
+    "video": {
+      "provider": "text2video",
+      "model_name": "stable-video-diffusion",
+      "fps": 24,
+      "duration": 10,
+      "enabled": true
+    }
+  },
+  "generators": {
+    "text": {
+      "enabled": true,
+      "max_tokens": 1000,
+      "style": "libertario_picaro",
+      "formats": ["txt", "md", "json"]
+    },
+    "image": {
+      "enabled": true,
+      "batch_size": 4,
+      "quality": "high",
+      "formats": ["png", "jpg", "webp"]
+    },
+    "voice": {
+      "enabled": true,
+      "format": "mp3",
+      "sample_rate": 44100,
+      "bitrate": "192k"
+    },
+    "video": {
+      "enabled": true,
+      "resolution": "1920x1080",
+      "codec": "h264",
+      "fps": 30
+    }
+  },
+  "integrations": {
+    "telegram": {
+      "enabled": false,
+      "token": "",
+      "allowed_users": [],
+      "webhook_url": ""
+    },
+    "discord": {
+      "enabled": false,
+      "webhook_url": "",
+      "bot_token": ""
+    },
+    "slack": {
+      "enabled": false,
+      "webhook_url": "",
+      "bot_token": ""
+    },
+    "github": {
+      "enabled": true,
+      "webhook_url": "",
+      "secret": ""
+    }
+  },
+  "memory": {
+    "enabled": true,
+    "max_items": 10000,
+    "persistence": true,
+    "backup_interval": 3600,
+    "context_file": "contexto_kuchi.txt"
+  },
+  "paths": {
+    "models": "models/",
+    "data": "data/",
+    "outputs": "outputs/",
+    "logs": "logs/",
+    "temp": "temp/",
+    "generators": "generators/"
+  },
+  "api": {
+    "enabled": true,
+    "host": "0.0.0.0",
+    "port": 8001,
+    "cors_enabled": true,
+    "rate_limit": 100
+  },
+  "security": {
+    "api_key_required": true,
+    "max_file_size": "100MB",
+    "allowed_file_types": ["txt", "md", "png", "jpg", "mp3", "mp4"],
+    "encryption_enabled": false
+  },
+  "monitoring": {
+    "enabled": true,
+    "metrics_port": 9091,
+    "health_check_interval": 30,
+    "log_retention_days": 30
+  },
+  "backup": {
+    "enabled": true,
+    "schedule": "0 2 * * *",
+    "retention_days": 7,
+    "compression": true
+  }
+}

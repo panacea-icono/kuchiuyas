@@ -1,0 +1,189 @@
+# 🐷 KUCHIUYASM AI SYSTEM REQUIREMENTS
+# Sistema integrado de IA para Kuchiuyas con capacidades multimedia completas
+
+# ============================================================================
+# DEPENDENCIAS PRINCIPALES DEL SISTEMA
+# ============================================================================
+
+# Core del sistema
+asyncio>=3.4.3
+aiofiles>=23.2.0
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# Logging y monitoreo
+structlog>=23.2.0
+rich>=13.7.0
+tqdm>=4.66.0
+
+# ============================================================================
+# PROCESAMIENTO DE TEXTO Y NLP
+# ============================================================================
+
+# Modelos de lenguaje
+transformers>=4.35.0
+torch>=2.0.0
+torchaudio>=2.0.0
+accelerate>=0.24.0
+
+# Procesamiento de texto
+nltk>=3.8
+spacy>=3.7.0
+textblob>=0.17.0
+
+# APIs de servicios de IA
+openai>=1.3.0
+huggingface-hub>=0.19.0
+replicate>=0.22.0
+
+# ============================================================================
+# PROCESAMIENTO DE IMÁGENES Y VISIÓN
+# ============================================================================
+
+# Procesamiento de imágenes
+Pillow>=10.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+scikit-image>=0.21.0
+
+# Generación de imágenes con IA
+diffusers>=0.24.0
+safetensors>=0.4.0
+
+# ============================================================================
+# PROCESAMIENTO DE AUDIO Y VOZ
+# ============================================================================
+
+# Audio y procesamiento de voz
+librosa>=0.10.0
+soundfile>=0.12.0
+pydub>=0.25.0
+webrtcvad>=2.0.10
+
+# APIs de voz
+elevenlabs>=0.2.0
+
+# ============================================================================
+# PROCESAMIENTO DE VIDEO
+# ============================================================================
+
+# Video y multimedia
+ffmpeg-python>=0.2.0
+moviepy>=1.0.3
+
+# ============================================================================
+# INTEGRACIONES EXTERNAS
+# ============================================================================
+
+# Telegram Bot API
+python-telegram-bot==20.7
+python-telegram-bot[job-queue]==20.7
+
+# Discord
+discord.py>=2.3.0
+
+# Slack
+slack-sdk>=3.26.0
+
+# ============================================================================
+# BASE DE DATOS Y CACHE
+# ============================================================================
+
+# Base de datos
+redis>=5.0.0
+sqlalchemy>=2.0.0
+alembic>=1.13.0
+
+# ============================================================================
+# API Y WEB
+# ============================================================================
+
+# FastAPI y servidor
+fastapi>=0.104.0
+uvicorn>=0.25.0
+gunicorn>=21.2.0
+
+# HTTP y networking
+aiohttp>=3.9.0
+httpx>=0.25.0
+requests>=2.31.0
+
+# ============================================================================
+# SEGURIDAD Y VALIDACIÓN
+# ============================================================================
+
+# Seguridad
+cryptography>=41.0.0
+passlib>=1.7.0
+python-multipart>=0.0.6
+
+# ============================================================================
+# MONITOREO Y MÉTRICAS
+# ============================================================================
+
+# Monitoreo
+prometheus-client>=0.19.0
+statsd>=4.0.0
+
+# ============================================================================
+# DESARROLLO Y TESTING
+# ============================================================================
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-mock>=3.12.0
+
+# Desarrollo
+black>=23.12.0
+flake8>=6.1.0
+mypy>=1.8.0
+pre-commit>=3.6.0
+
+# ============================================================================
+# DOCUMENTACIÓN
+# ============================================================================
+
+# Documentación
+sphinx>=7.2.0
+sphinx-rtd-theme>=2.0.0
+myst-parser>=2.0.0
+
+# ============================================================================
+# DEPLOYMENT Y CONTAINERIZACIÓN
+# ============================================================================
+
+# Docker
+docker>=6.1.0
+
+# ============================================================================
+# BACKUP Y ALMACENAMIENTO
+# ============================================================================
+
+# Cloud storage
+boto3>=1.34.0
+google-cloud-storage>=2.10.0
+azure-storage-blob>=12.19.0
+
+# Compresión
+zstandard>=0.22.0
+lz4>=4.3.0
+
+# ============================================================================
+# UTILIDADES ADICIONALES
+# ============================================================================
+
+# Utilidades del sistema
+asyncio-mqtt>=0.13.0
+python-dateutil>=2.8.2
+pytz>=2023.3
+
+# ============================================================================
+# VERSIONES ESPECÍFICAS PARA COMPATIBILIDAD
+# ============================================================================
+
+# Versiones específicas para estabilidad
+numpy==1.24.3
+torch==2.0.1
+transformers==4.35.0
