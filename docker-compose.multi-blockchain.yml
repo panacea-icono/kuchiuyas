@@ -1,0 +1,421 @@
+# Docker Compose Multi-Blockchain para Kuchiuyas Ecosystem
+# Versión: 1.0.0
+# Estado: 🟢 Activo (Algorand) | 🟡 Preparando (Otros)
+
+version: '3.8'
+
+services:
+  # =============================================================================
+  # SERVICIO PRINCIPAL - ALGORAND (ACTIVO)
+  # =============================================================================
+  kuchiuyas-algorand:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BLOCKCHAIN: algorand
+        ENVIRONMENT: production
+    container_name: kuchiuyas-algorand
+    ports:
+      - "8000:8000"
+    environment:
+      - BLOCKCHAIN_TYPE=algorand
+      - ALGORAND_NETWORK=testnet
+      - ENVIRONMENT=production
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - ./config:/app/config
+    depends_on:
+      - postgres
+      - redis
+      - algorand-node
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # =============================================================================
+  # SERVICIOS DE BLOCKCHAIN (PREPARANDO)
+  # =============================================================================
+  
+  # Solana Node (Preparando)
+  kuchiuyas-solana:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BLOCKCHAIN: solana
+        ENVIRONMENT: development
+    container_name: kuchiuyas-solana
+    ports:
+      - "8001:8000"
+    environment:
+      - BLOCKCHAIN_TYPE=solana
+      - SOLANA_NETWORK=devnet
+      - ENVIRONMENT=development
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - ./config:/app/config
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - solana
+
+  # Polygon Node (Preparando)
+  kuchiuyas-polygon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BLOCKCHAIN: polygon
+        ENVIRONMENT: development
+    container_name: kuchiuyas-polygon
+    ports:
+      - "8002:8000"
+    environment:
+      - BLOCKCHAIN_TYPE=polygon
+      - POLYGON_NETWORK=mumbai
+      - ENVIRONMENT=development
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - ./config:/app/config
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - polygon
+
+  # Cardano Node (Preparando)
+  kuchiuyas-cardano:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BLOCKCHAIN: cardano
+        ENVIRONMENT: development
+    container_name: kuchiuyas-cardano
+    ports:
+      - "8003:8000"
+    environment:
+      - BLOCKCHAIN_TYPE=cardano
+      - CARDANO_NETWORK=testnet
+      - ENVIRONMENT=development
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - ./config:/app/config
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - cardano
+
+  # =============================================================================
+  # INFRAESTRUCTURA DE BASE
+  # =============================================================================
+  
+  # Base de datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: kuchiuyas-postgres
+    environment:
+      - POSTGRES_DB=kuchiuyas_db
+      - POSTGRES_USER=kuchiuyas_user
+      - POSTGRES_PASSWORD=kuchiuyas_password
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kuchiuyas_user -d kuchiuyas_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Cache Redis
+  redis:
+    image: redis:7-alpine
+    container_name: kuchiuyas-redis
+    command: redis-server --appendonly yes --requirepass redis_password
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # =============================================================================
+  # NODOS DE BLOCKCHAIN
+  # =============================================================================
+  
+  # Nodo Algorand (Activo)
+  algorand-node:
+    image: algorand/algorand:latest
+    container_name: kuchiuyas-algorand-node
+    command: >
+      sh -c "
+        mkdir -p /root/node/data &&
+        cp /root/node/genesisfiles/testnet/genesis.json /root/node/data/ &&
+        goal node start -d /root/node/data &&
+        goal kmd start -d /root/node/data &&
+        tail -f /root/node/data/node.log
+      "
+    volumes:
+      - algorand_data:/root/node/data
+    ports:
+      - "4001:4001"  # algod
+      - "8980:8980"  # kmd
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - local-algorand
+
+  # Nodo Solana (Preparando)
+  solana-node:
+    image: solanalabs/solana:latest
+    container_name: kuchiuyas-solana-node
+    command: >
+      sh -c "
+        solana-test-validator
+      "
+    ports:
+      - "8899:8899"  # RPC
+      - "8900:8900"  # WebSocket
+    volumes:
+      - solana_data:/root/.config/solana
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - local-solana
+
+  # Nodo Polygon (Preparando)
+  polygon-node:
+    image: ethereum/client-go:latest
+    container_name: kuchiuyas-polygon-node
+    command: >
+      sh -c "
+        geth --dev --http --http.addr 0.0.0.0 --http.port 8545 --http.corsdomain '*' --http.api eth,net,web3,personal,miner --allow-insecure-unlock --unlock 0 --password /dev/null --mine --miner.threads 1
+      "
+    ports:
+      - "8545:8545"  # HTTP RPC
+      - "8546:8546"  # WebSocket
+    volumes:
+      - polygon_data:/root/.ethereum
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - local-polygon
+
+  # =============================================================================
+  # SERVICIOS DE MONITOREO
+  # =============================================================================
+  
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: kuchiuyas-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: kuchiuyas-grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    ports:
+      - "3000:3000"
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+
+  # =============================================================================
+  # SERVICIOS DE IA Y PROCESAMIENTO
+  # =============================================================================
+  
+  # Sistema de IA (kuchiuyasM)
+  kuchiuyas-ai:
+    build:
+      context: ./packages/kuchiuyasM
+      dockerfile: Dockerfile
+    container_name: kuchiuyas-ai
+    ports:
+      - "8004:8000"
+    environment:
+      - AI_MODEL_PATH=/app/models
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY}
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - ./packages/kuchiuyasM/models:/app/models
+      - ./packages/kuchiuyasM/logs:/app/logs
+      - ./packages/kuchiuyasM/outputs:/app/outputs
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - ai
+
+  # =============================================================================
+  # PROXY Y LOAD BALANCER
+  # =============================================================================
+  
+  # Nginx como proxy reverso
+  nginx:
+    image: nginx:alpine
+    container_name: kuchiuyas-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.multi-blockchain.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - kuchiuyas-algorand
+      - kuchiuyas-solana
+      - kuchiuyas-polygon
+      - kuchiuyas-cardano
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+
+  # =============================================================================
+  # SERVICIOS DE DESARROLLO
+  # =============================================================================
+  
+  # Adminer para gestión de base de datos
+  adminer:
+    image: adminer:latest
+    container_name: kuchiuyas-adminer
+    ports:
+      - "8080:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=postgres
+    depends_on:
+      - postgres
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - development
+
+  # Redis Commander para gestión de Redis
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: kuchiuyas-redis-commander
+    environment:
+      - REDIS_HOSTS=local:redis:6379:0:redis_password
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    networks:
+      - kuchiuyas-network
+    restart: unless-stopped
+    profiles:
+      - development
+
+# =============================================================================
+# VOLÚMENES
+# =============================================================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  algorand_data:
+    driver: local
+  solana_data:
+    driver: local
+  polygon_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+# =============================================================================
+# REDES
+# =============================================================================
+networks:
+  kuchiuyas-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# =============================================================================
+# PERFILES DE DESPLIEGUE
+# =============================================================================
+# Perfiles disponibles:
+# - default: Solo Algorand (activo)
+# - solana: Incluir Solana
+# - polygon: Incluir Polygon
+# - cardano: Incluir Cardano
+# - ai: Incluir sistema de IA
+# - local-algorand: Nodo Algorand local
+# - local-solana: Nodo Solana local
+# - local-polygon: Nodo Polygon local
+# - development: Servicios de desarrollo
+# - all: Todos los servicios
+
+# Ejemplos de uso:
+# docker-compose -f docker-compose.multi-blockchain.yml up -d
+# docker-compose -f docker-compose.multi-blockchain.yml --profile solana up -d
+# docker-compose -f docker-compose.multi-blockchain.yml --profile all up -d

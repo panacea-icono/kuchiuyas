@@ -1,0 +1,251 @@
+# Configuración Multi-Blockchain para Kuchiuyas Ecosystem
+# Versión: 1.0.0
+# Estado: 🟢 Activo (Algorand) | 🟡 Preparando (Otros)
+
+blockchains:
+  # ALGORAND - BLOCKCHAIN PRINCIPAL (ACTIVO)
+  algorand:
+    active: true
+    priority: 1
+    networks:
+      testnet:
+        name: "Algorand Testnet"
+        algod_address: "https://testnet-api.algonode.cloud"
+        indexer_address: "https://testnet-idx.algonode.cloud"
+        explorer: "https://testnet.algoexplorer.io"
+        faucet: "https://bank.testnet.algorand.network"
+        chain_id: "testnet-v1.0"
+        status: "active"
+        
+      mainnet:
+        name: "Algorand Mainnet"
+        algod_address: "https://mainnet-api.algonode.cloud"
+        indexer_address: "https://mainnet-idx.algonode.cloud"
+        explorer: "https://algoexplorer.io"
+        chain_id: "mainnet-v1.0"
+        status: "active"
+        
+    features:
+      nft_standard: "ASA (Algorand Standard Assets)"
+      smart_contracts: "PyTeal"
+      consensus: "Pure Proof of Stake"
+      finality: "4.5 segundos"
+      tps: "6,000+"
+      
+    nft_config:
+      asset_name_prefix: "Kuchiuyas"
+      unit_name: "KUCHI"
+      decimals: 0
+      total_supply: 1
+      default_frozen: false
+      
+    integration:
+      wallet: ["AlgoSigner", "MyAlgo", "Pera Wallet"]
+      marketplace: "AlgoNFT"
+      defi: ["Yieldly", "Tinyman", "AlgoFi"]
+      
+  # SOLANA - PREPARACIÓN PARA EXPANSIÓN
+  solana:
+    active: false
+    priority: 2
+    networks:
+      devnet:
+        name: "Solana Devnet"
+        rpc_url: "https://api.devnet.solana.com"
+        ws_url: "wss://api.devnet.solana.com"
+        explorer: "https://explorer.solana.com/?cluster=devnet"
+        faucet: "https://faucet.solana.com"
+        chain_id: "devnet"
+        status: "preparing"
+        
+      mainnet:
+        name: "Solana Mainnet"
+        rpc_url: "https://api.mainnet-beta.solana.com"
+        ws_url: "wss://api.mainnet-beta.solana.com"
+        explorer: "https://explorer.solana.com"
+        chain_id: "mainnet-beta"
+        status: "preparing"
+        
+    features:
+      nft_standard: "Metaplex"
+      smart_contracts: "Rust/Anchor"
+      consensus: "Proof of History + Proof of Stake"
+      finality: "400ms"
+      tps: "65,000+"
+      
+    nft_config:
+      collection_name: "Kuchiuyas Solana"
+      symbol: "KUCHI-SOL"
+      seller_fee_basis_points: 500  # 5%
+      
+    integration:
+      wallet: ["Phantom", "Solflare", "Backpack"]
+      marketplace: "Magic Eden"
+      defi: ["Raydium", "Orca", "Jupiter"]
+      
+  # POLYGON - PREPARACIÓN PARA EXPANSIÓN
+  polygon:
+    active: false
+    priority: 3
+    networks:
+      mumbai:
+        name: "Polygon Mumbai Testnet"
+        rpc_url: "https://rpc-mumbai.maticvigil.com"
+        ws_url: "wss://ws-mumbai.maticvigil.com"
+        explorer: "https://mumbai.polygonscan.com"
+        faucet: "https://faucet.polygon.technology"
+        chain_id: 80001
+        status: "preparing"
+        
+      mainnet:
+        name: "Polygon Mainnet"
+        rpc_url: "https://polygon-rpc.com"
+        ws_url: "wss://polygon-rpc.com"
+        explorer: "https://polygonscan.com"
+        chain_id: 137
+        status: "preparing"
+        
+    features:
+      nft_standard: "ERC-721/ERC-1155"
+      smart_contracts: "Solidity"
+      consensus: "Proof of Stake"
+      finality: "2 segundos"
+      tps: "7,000+"
+      
+    nft_config:
+      collection_name: "Kuchiuyas Polygon"
+      symbol: "KUCHI-POL"
+      royalty_percentage: 5
+      
+    integration:
+      wallet: ["MetaMask", "WalletConnect", "Coinbase Wallet"]
+      marketplace: "OpenSea"
+      defi: ["QuickSwap", "SushiSwap", "Aave"]
+      
+  # CARDANO - PREPARACIÓN PARA EXPANSIÓN
+  cardano:
+    active: false
+    priority: 4
+    networks:
+      testnet:
+        name: "Cardano Testnet"
+        rpc_url: "https://testnet.cardano.org"
+        explorer: "https://testnet.cardanoscan.io"
+        faucet: "https://testnets.cardano.org"
+        chain_id: "testnet"
+        status: "preparing"
+        
+      mainnet:
+        name: "Cardano Mainnet"
+        rpc_url: "https://cardano.org"
+        explorer: "https://cardanoscan.io"
+        chain_id: "mainnet"
+        status: "preparing"
+        
+    features:
+      nft_standard: "Native Assets"
+      smart_contracts: "Plutus/Haskell"
+      consensus: "Ouroboros Proof of Stake"
+      finality: "20 segundos"
+      tps: "1,000+"
+      
+    nft_config:
+      collection_name: "Kuchiuyas Cardano"
+      symbol: "KUCHI-ADA"
+      policy_id: "to_be_generated"
+      
+    integration:
+      wallet: ["Daedalus", "Yoroi", "Eternl"]
+      marketplace: "JPG Store"
+      defi: ["Minswap", "SundaeSwap", "WingRiders"]
+
+# CONFIGURACIÓN GLOBAL MULTI-BLOCKCHAIN
+global_config:
+  cross_chain:
+    enabled: false
+    bridges: []
+    atomic_swaps: false
+    
+  nft_metadata:
+    standard: "IPFS"
+    format: "JSON"
+    version: "1.0.0"
+    
+  ai_generation:
+    cross_platform: true
+    style_consistency: true
+    metadata_unification: true
+    
+  deployment:
+    heroku_apps:
+      - name: "kuchiuyas-algorand"
+        region: "us"
+        stack: "container"
+        status: "active"
+      - name: "kuchiuyas-solana"
+        region: "us"
+        stack: "container"
+        status: "preparing"
+      - name: "kuchiuyas-polygon"
+        region: "us"
+        stack: "container"
+        status: "preparing"
+      - name: "kuchiuyas-cardano"
+        region: "us"
+        stack: "container"
+        status: "preparing"
+        
+  monitoring:
+    prometheus: true
+    grafana: true
+    blockchain_explorers: true
+    cross_chain_analytics: true
+
+# CONFIGURACIÓN DE EXPANSIÓN
+expansion_plan:
+  phase_1:
+    timeframe: "Q1 2026"
+    blockchains: ["algorand"]
+    features: ["nft_generation", "marketplace", "staking"]
+    
+  phase_2:
+    timeframe: "Q2 2026"
+    blockchains: ["algorand", "solana"]
+    features: ["cross_chain_bridges", "unified_marketplace"]
+    
+  phase_3:
+    timeframe: "Q3 2026"
+    blockchains: ["algorand", "solana", "polygon"]
+    features: ["atomic_swaps", "cross_chain_nfts"]
+    
+  phase_4:
+    timeframe: "Q4 2026"
+    blockchains: ["algorand", "solana", "polygon", "cardano"]
+    features: ["full_cross_chain", "unified_ecosystem"]
+
+# SECRETOS Y CONFIGURACIÓN
+secrets:
+  algorand:
+    testnet_token: "${ALGORAND_TESTNET_TOKEN}"
+    mainnet_token: "${ALGORAND_MAINNET_TOKEN}"
+    
+  solana:
+    devnet_key: "${SOLANA_DEVNET_KEY}"
+    mainnet_key: "${SOLANA_MAINNET_KEY}"
+    
+  polygon:
+    mumbai_key: "${POLYGON_MUMBAI_KEY}"
+    mainnet_key: "${POLYGON_MAINNET_KEY}"
+    
+  cardano:
+    testnet_key: "${CARDANO_TESTNET_KEY}"
+    mainnet_key: "${CARDANO_MAINNET_KEY}"
+    
+  ipfs:
+    pinata_key: "${PINATA_API_KEY}"
+    pinata_secret: "${PINATA_SECRET_KEY}"
+    
+  ai_services:
+    openai_key: "${OPENAI_API_KEY}"
+    elevenlabs_key: "${ELEVENLABS_API_KEY}"
+    huggingface_token: "${HF_TOKEN}"
