@@ -1,0 +1,93 @@
+name: Deploy to Hostinger WordPress
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    name: Deploy to Hostinger via SSH
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Setup Node.js (si es necesario)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      - name: Install dependencies (si es necesario)
+        run: |
+          if [ -f "package.json" ]; then
+            npm ci
+          fi
+          if [ -f "composer.json" ]; then
+            composer install --no-dev --optimize-autoloader
+          fi
+      
+      - name: Build project (si es necesario)
+        run: |
+          if [ -f "package.json" ] && npm run | grep -q "build"; then
+            npm run build
+          fi
+      
+      - name: Deploy to Hostinger
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOSTINGER_HOST }}
+          username: ${{ secrets.HOSTINGER_USER }}
+          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          port: ${{ secrets.HOSTINGER_PORT }}
+          script: |
+            # Navegar al directorio del tema
+            cd ${{ secrets.WEB_ROOT }}
+            
+            # Respaldar antes del despliegue
+            if [ -d ".git" ]; then
+              echo "Respaldando antes del despliegue..."
+              cp -r . ../kuchiuyas-backup-$(date +%Y%m%d-%H%M%S)
+            fi
+            
+            # Actualizar código desde GitHub
+            echo "Actualizando código desde GitHub..."
+            git fetch --all
+            git reset --hard origin/${{ secrets.DEPLOY_BRANCH || 'main' }}
+            
+            # Actualizar submódulos si existen
+            if [ -f ".gitmodules" ]; then
+              echo "Actualizando submódulos..."
+              git submodule sync --recursive
+              git submodule update --init --recursive
+            fi
+            
+            # Aplicar permisos correctos para WordPress
+            echo "Aplicando permisos..."
+            find . -type d -exec chmod 755 {} \;
+            find . -type f -exec chmod 644 {} \;
+            
+            # Limpiar archivos innecesarios en producción
+            echo "Limpiando archivos de desarrollo..."
+            rm -rf .git .github node_modules vendor composer.lock package-lock.json
+            
+            # Verificar despliegue
+            echo "Despliegue completado en: $(pwd)"
+            ls -la
+            
+            # Log del despliegue
+            echo "Despliegue completado: $(date)" >> /tmp/kuchiuyas-deploy.log
+      
+      - name: Notify deployment status
+        if: always()
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "✅ Despliegue exitoso en Hostinger"
+          else
+            echo "❌ Error en el despliegue"
+          fi
+

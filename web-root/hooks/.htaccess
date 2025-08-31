@@ -1,0 +1,70 @@
+# Protección del Webhook de Despliegue - Kuchiuyas
+# Este archivo protege el endpoint de despliegue automático
+
+# Habilitar rewrite engine
+RewriteEngine On
+
+# Bloquear acceso directo a archivos sensibles
+RewriteRule ^\.git - [F,L]
+RewriteRule ^\.env - [F,L]
+RewriteRule ^wp-config\.php - [F,L]
+RewriteRule ^composer\.json - [F,L]
+RewriteRule ^package\.json - [F,L]
+
+# Permitir solo POST al webhook
+RewriteCond %{REQUEST_METHOD} !POST
+RewriteRule ^deploy\.php$ - [F,L]
+
+# Bloquear acceso a archivos de log
+RewriteRule \.log$ - [F,L]
+
+# Bloquear acceso a archivos de configuración
+RewriteRule \.(ini|conf|config)$ - [F,L]
+
+# Bloquear acceso a archivos de backup
+RewriteRule backup - [F,L]
+
+# Configuración de seguridad adicional
+<Files "deploy.php">
+    # Solo permitir acceso desde GitHub (opcional)
+    # Order Deny,Allow
+    # Deny from all
+    # Allow from github.com
+    
+    # Configuración de PHP
+    php_value max_execution_time 300
+    php_value memory_limit 256M
+    php_flag display_errors Off
+    php_flag log_errors On
+</Files>
+
+# Headers de seguridad
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Configuración de logs
+<IfModule mod_log_config.c>
+    LogLevel warn
+</IfModule>
+
+# Bloquear acceso a archivos ocultos
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Configuración de directorios
+<DirectoryMatch "\.git">
+    Order allow,deny
+    Deny from all
+</DirectoryMatch>
+
+# Mensaje de error personalizado
+ErrorDocument 403 "Acceso denegado"
+ErrorDocument 404 "Archivo no encontrado"
+ErrorDocument 500 "Error interno del servidor"
+

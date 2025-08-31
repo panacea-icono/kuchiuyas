@@ -1,0 +1,128 @@
+version: '3.8'
+
+services:
+  # Servicio principal de Kuchiuyas
+  kuchiuyas:
+    build: .
+    container_name: kuchiuyas-main
+    ports:
+      - "8000:8000"  # API FastAPI
+      - "3000:3000"  # Web Next.js
+    environment:
+      - PROJECT_ENV=development
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+      - ./backups:/app/backups
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    networks:
+      - kuchiuyas-network
+
+  # Base de datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: kuchiuyas-postgres
+    environment:
+      - POSTGRES_DB=kuchiuyas
+      - POSTGRES_USER=kuchiuyas_user
+      - POSTGRES_PASSWORD=secure_password_here
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - kuchiuyas-network
+
+  # Cache Redis
+  redis:
+    image: redis:7-alpine
+    container_name: kuchiuyas-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - kuchiuyas-network
+
+  # WordPress (opcional, para desarrollo)
+  wordpress:
+    image: wordpress:6.4-apache
+    container_name: kuchiuyas-wordpress
+    environment:
+      - WORDPRESS_DB_HOST=postgres
+      - WORDPRESS_DB_NAME=kuchiuyas
+      - WORDPRESS_DB_USER=kuchiuyas_user
+      - WORDPRESS_DB_PASSWORD=secure_password_here
+      - WORDPRESS_DB_PREFIX=wp_
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./wordpress/themes:/var/www/html/wp-content/themes
+      - ./wordpress/plugins:/var/www/html/wp-content/plugins
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - kuchiuyas-network
+
+  # Nginx como proxy reverso
+  nginx:
+    image: nginx:alpine
+    container_name: kuchiuyas-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - kuchiuyas
+      - wordpress
+    restart: unless-stopped
+    networks:
+      - kuchiuyas-network
+
+  # Servicio de monitoreo
+  monitoring:
+    image: prom/prometheus:latest
+    container_name: kuchiuyas-monitoring
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+    networks:
+      - kuchiuyas-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  wordpress_data:
+  prometheus_data:
+
+networks:
+  kuchiuyas-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
