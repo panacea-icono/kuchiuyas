@@ -175,24 +175,28 @@ class KuchiuyaAISystem:
     
     def setup_logging(self):
         """Configurar sistema de logging avanzado"""
-        log_file = self.paths["logs"] / "kuchiuya_ai.log"
-        
-        # Configurar rotación de logs
-        from logging.handlers import RotatingFileHandler
-        
-        file_handler = RotatingFileHandler(
-            log_file, 
-            maxBytes=10*1024*1024,  # 10MB
-            backupCount=5
-        )
-        
-        formatter = logging.Formatter(
-            '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-        )
-        file_handler.setFormatter(formatter)
-        
-        logger.addHandler(file_handler)
-        logger.info("📝 Sistema de logging configurado")
+        try:
+            log_file = self.paths["logs"] / "kuchiuya_ai.log"
+            
+            # Configurar rotación de logs
+            from logging.handlers import RotatingFileHandler
+            
+            file_handler = RotatingFileHandler(
+                log_file, 
+                maxBytes=10*1024*1024,  # 10MB
+                backupCount=5
+            )
+            
+            formatter = logging.Formatter(
+                '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+            )
+            file_handler.setFormatter(formatter)
+            
+            logger.addHandler(file_handler)
+            logger.info("📝 Sistema de logging configurado")
+        except Exception as e:
+            # Si falla el logging a archivo, usar solo consola
+            logger.warning(f"Logging a archivo falló: {e}, usando solo consola")
     
     async def initialize_system(self):
         """Inicializar todo el sistema de IA"""
