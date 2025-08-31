@@ -87,8 +87,14 @@ setup_environment_vars() {
     print_status "Configurando variables de entorno para $blockchain"
     
     # Cargar archivo de configuración
-    if [ -f "../config/multi_blockchain.env" ]; then
-        source ../config/multi_blockchain.env
+    if [ -f "config/multi_blockchain.env" ]; then
+        # Leer variables específicas sin ejecutar el archivo
+        ALGORAND_MAINNET_ALGOD_ADDRESS=$(grep "^ALGORAND_MAINNET_ALGOD_ADDRESS=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
+        ALGORAND_MAINNET_INDEXER_ADDRESS=$(grep "^ALGORAND_MAINNET_INDEXER_ADDRESS=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
+        ALGORAND_MAINNET_EXPLORER=$(grep "^ALGORAND_MAINNET_EXPLORER=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
+        IPFS_PROVIDER=$(grep "^IPFS_PROVIDER=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
+        OPENAI_MODEL=$(grep "^OPENAI_MODEL=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
+        STABLE_DIFFUSION_MODEL=$(grep "^STABLE_DIFFUSION_MODEL=" config/multi_blockchain.env | cut -d'=' -f2 | tr -d '"')
     else
         print_warning "Archivo multi_blockchain.env no encontrado"
         return 1
@@ -135,17 +141,33 @@ setup_addons() {
     
     print_status "Configurando add-ons para $blockchain"
     
-    # PostgreSQL
-    heroku addons:create heroku-postgresql:basic-0 --app $app_name
+    # PostgreSQL - solo si no existe
+    if ! heroku addons --app $app_name | grep -q "heroku-postgresql"; then
+        heroku addons:create heroku-postgresql:essential-0 --app $app_name
+    else
+        print_status "PostgreSQL ya existe en $app_name"
+    fi
     
-    # Redis
-    heroku addons:create heroku-redis:basic-0 --app $app_name
+    # Redis - solo si no existe
+    if ! heroku addons --app $app_name | grep -q "heroku-redis"; then
+        heroku addons:create heroku-redis:mini --app $app_name
+    else
+        print_status "Redis ya existe en $app_name"
+    fi
     
-    # Logging
-    heroku addons:create papertrail:choklad --app $app_name
+    # Logging - solo si no existe
+    if ! heroku addons --app $app_name | grep -q "papertrail"; then
+        heroku addons:create papertrail:choklad --app $app_name
+    else
+        print_status "Papertrail ya existe en $app_name"
+    fi
     
-    # Monitoring
-    heroku addons:create scout:basic --app $app_name
+    # Monitoring - solo si no existe
+    if ! heroku addons --app $app_name | grep -q "scout"; then
+        heroku addons:create scout:chair --app $app_name
+    else
+        print_status "Scout ya existe en $app_name"
+    fi
     
     print_status "Add-ons configurados para $blockchain"
 }
@@ -346,6 +368,9 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+# Definir lista de blockchains soportados
+blockchains=("algorand" "solana" "polygon" "cardano")
 
 # Ejecutar función principal
 if [ ! -z "$BLOCKCHAIN" ]; then
