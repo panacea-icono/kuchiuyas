@@ -16,25 +16,25 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
       
-      - name: Setup Node.js (si es necesario)
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
           cache: 'npm'
       
-      - name: Install dependencies (si es necesario)
+      - name: Install dependencies
         run: |
           if [ -f "package.json" ]; then
             npm ci
           fi
-          if [ -f "composer.json" ]; then
-            composer install --no-dev --optimize-autoloader
+          if [ -f "web/package.json" ]; then
+            cd web && npm ci && cd ..
           fi
       
-      - name: Build project (si es necesario)
+      - name: Build project
         run: |
-          if [ -f "package.json" ] && npm run | grep -q "build"; then
-            npm run build
+          if [ -f "web/package.json" ] && npm run --prefix web | grep -q "build"; then
+            cd web && npm run build && cd ..
           fi
       
       - name: Deploy to Hostinger
@@ -57,7 +57,7 @@ jobs:
             # Actualizar código desde GitHub
             echo "Actualizando código desde GitHub..."
             git fetch --all
-            git reset --hard origin/${{ secrets.DEPLOY_BRANCH || 'main' }}
+            git reset --hard origin/main
             
             # Actualizar submódulos si existen
             if [ -f ".gitmodules" ]; then
@@ -90,4 +90,3 @@ jobs:
           else
             echo "❌ Error en el despliegue"
           fi
-
