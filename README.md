@@ -1,3 +1,12 @@
+<!-- PANACEA_ECOSYSTEM_HEADER -->
+# kuchiuyas
+
+> Parte del ecosistema Panacea | Icono SA. Hub: [Ton-telegram](https://github.com/panacea-icono/Ton-telegram)
+
+- Organización: [@panacea-icono](https://github.com/panacea-icono)
+- Documentación de repos: [/docs/REPOSITORIES.md](https://github.com/panacea-icono/Ton-telegram/tree/main/docs/REPOSITORIES.md)
+- Estructura y submódulos: [/docs/REPOS-STRUCTURE.md](https://github.com/panacea-icono/Ton-telegram/tree/main/docs/REPOS-STRUCTURE.md)
+
 # 🐷 KUCHIUYAS - Sistema Integrado de NFTs en Algorand
 
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/panacea-icono/kuchiuyas/releases/tag/v1.0.0)
