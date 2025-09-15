@@ -185,5 +185,5 @@ pytz>=2023.3
 
 # Versiones específicas para estabilidad
 numpy==1.24.3
-torch==2.0.1
-transformers==4.35.0
+torch==2.8.0
+transformers==4.53.0
